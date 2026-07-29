@@ -96,23 +96,23 @@ Actions.ManaTaxCut = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating") > 0.0
-            or LowBestNeed(magic.government_lowbest_sigmoid_result, "tax_burden_index") > 0.0
+        return HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating") > 0.0
+            or LowBestNeed(magic.government_LowBest_sigmoid_result, "tax_burden_index") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating"),
-            LowBestNeed(magic.government_lowbest_sigmoid_result, "tax_burden_index")
+            HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating"),
+            LowBestNeed(magic.government_LowBest_sigmoid_result, "tax_burden_index")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
         local relief_strength = math.abs(Actions.ManaTaxCut.tax_rate_change)
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", relief_strength * 0.20)
-        ShiftMetric(magic.government_lowbest_sigmoid_result, "tax_burden_index", -relief_strength)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", relief_strength * 0.20)
+        ShiftMetric(magic.government_LowBest_sigmoid_result, "tax_burden_index", -relief_strength)
     end,
 
     After = function(world, country)
@@ -126,22 +126,22 @@ Actions.LeylineTariffIncrease = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes") < 1.0
-            or HighBestNeed(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations") > 0.0
+        return LowBestNeed(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes") < 1.0
+            or HighBestNeed(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            1.0 - LowBestNeed(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes"),
-            1.0 - HighBestNeed(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations")
+            1.0 - LowBestNeed(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes"),
+            1.0 - HighBestNeed(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes", math.ceil(Actions.LeylineTariffIncrease.target_import_share * 10.0))
-        ShiftMetric(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations", -Actions.LeylineTariffIncrease.tariff_rate_change * 0.35)
+        ShiftMetric(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes", math.ceil(Actions.LeylineTariffIncrease.target_import_share * 10.0))
+        ShiftMetric(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations", -Actions.LeylineTariffIncrease.tariff_rate_change * 0.35)
     end,
 
     After = function(world, country)
@@ -156,19 +156,19 @@ Actions.TeleportNetworkAct = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage") > 0.0
+        return HighBestNeed(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage")
+        return HighBestNeed(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage")
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
         local coverage_gain = Actions.TeleportNetworkAct.portal_nodes_target * 0.08
             + Actions.TeleportNetworkAct.ward_gate_projects * 0.15
-        ShiftMetric(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage", coverage_gain)
+        ShiftMetric(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage", coverage_gain)
     end,
 
     After = function(world, country)
@@ -183,26 +183,26 @@ Actions.BattlemageExpansion = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.military_highbest_sigmoid_result, "royal_battlemage_corps_strength") > 0.0
-            or LowBestNeed(magic.military_lowbest_sigmoid_result, "border_conflict_frequency") > 0.0
+        return HighBestNeed(magic.military_HighBest_sigmoid_result, "royal_battlemage_corps_strength") > 0.0
+            or LowBestNeed(magic.military_LowBest_sigmoid_result, "border_conflict_frequency") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.military_highbest_sigmoid_result, "royal_battlemage_corps_strength"),
-            LowBestNeed(magic.military_lowbest_sigmoid_result, "border_conflict_frequency")
+            HighBestNeed(magic.military_HighBest_sigmoid_result, "royal_battlemage_corps_strength"),
+            LowBestNeed(magic.military_LowBest_sigmoid_result, "border_conflict_frequency")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
         ShiftMetric(
-            magic.military_highbest_sigmoid_result,
+            magic.military_HighBest_sigmoid_result,
             "royal_battlemage_corps_strength",
             Actions.BattlemageExpansion.recruit_target / 200.0 + Actions.BattlemageExpansion.dragon_wing_target * 2.0
         )
-        ShiftMetric(magic.military_lowbest_sigmoid_result, "border_conflict_frequency", -1.0)
+        ShiftMetric(magic.military_LowBest_sigmoid_result, "border_conflict_frequency", -1.0)
     end,
 
     After = function(world, country)
@@ -217,22 +217,22 @@ Actions.ArcaneAcademyFunding = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.population_highbest_sigmoid_result, "mage_population_ratio") > 0.0
-            or HighBestNeed(magic.economy_highbest_sigmoid_result, "gdp_gold_standard") > 0.0
+        return HighBestNeed(magic.population_HighBest_sigmoid_result, "mage_population_ratio") > 0.0
+            or HighBestNeed(magic.economy_HighBest_sigmoid_result, "gdp_gold_standard") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.population_highbest_sigmoid_result, "mage_population_ratio"),
-            HighBestNeed(magic.economy_highbest_sigmoid_result, "gdp_gold_standard")
+            HighBestNeed(magic.population_HighBest_sigmoid_result, "mage_population_ratio"),
+            HighBestNeed(magic.economy_HighBest_sigmoid_result, "gdp_gold_standard")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.population_highbest_sigmoid_result, "mage_population_ratio", Actions.ArcaneAcademyFunding.scholarship_slots / 1000.0)
-        ShiftMetric(magic.economy_highbest_sigmoid_result, "gdp_gold_standard", Actions.ArcaneAcademyFunding.research_grants * 500000.0)
+        ShiftMetric(magic.population_HighBest_sigmoid_result, "mage_population_ratio", Actions.ArcaneAcademyFunding.scholarship_slots / 1000.0)
+        ShiftMetric(magic.economy_HighBest_sigmoid_result, "gdp_gold_standard", Actions.ArcaneAcademyFunding.research_grants * 500000.0)
     end,
 
     After = function(world, country)
@@ -247,26 +247,26 @@ Actions.ForbiddenMagicCrackdown = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.magic_lowbest_sigmoid_result, "forbidden_magic_incidents") > 0.0
-            or HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating") > 0.0
+        return LowBestNeed(magic.magic_LowBest_sigmoid_result, "forbidden_magic_incidents") > 0.0
+            or HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            LowBestNeed(magic.magic_lowbest_sigmoid_result, "forbidden_magic_incidents"),
-            HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating")
+            LowBestNeed(magic.magic_LowBest_sigmoid_result, "forbidden_magic_incidents"),
+            HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
         ShiftMetric(
-            magic.magic_lowbest_sigmoid_result,
+            magic.magic_LowBest_sigmoid_result,
             "forbidden_magic_incidents",
             -math.max(1.0, Actions.ForbiddenMagicCrackdown.raid_operations_target / 100.0)
         )
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", 0.50)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", 0.50)
     end,
 
     After = function(world, country)
@@ -281,19 +281,19 @@ Actions.StarwoodConservationDecree = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.environment_highbest_sigmoid_result, "starwood_forest_health") > 0.0
+        return HighBestNeed(magic.environment_HighBest_sigmoid_result, "starwood_forest_health") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.environment_highbest_sigmoid_result, "starwood_forest_health")
+        return HighBestNeed(magic.environment_HighBest_sigmoid_result, "starwood_forest_health")
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
         local forest_gain = Actions.StarwoodConservationDecree.protected_area_km2 / 400.0
             + Actions.StarwoodConservationDecree.ranger_recruit_target / 300.0
-        ShiftMetric(magic.environment_highbest_sigmoid_result, "starwood_forest_health", forest_gain)
+        ShiftMetric(magic.environment_HighBest_sigmoid_result, "starwood_forest_health", forest_gain)
     end,
 
     After = function(world, country)
@@ -308,22 +308,22 @@ Actions.LeylineStabilizationProject = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.environment_lowbest_sigmoid_result, "leyline_instability") > 0.0
-            or HighBestNeed(magic.magic_highbest_sigmoid_result, "mana_saturation") > 0.0
+        return LowBestNeed(magic.environment_LowBest_sigmoid_result, "leyline_instability") > 0.0
+            or HighBestNeed(magic.magic_HighBest_sigmoid_result, "mana_saturation") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            LowBestNeed(magic.environment_lowbest_sigmoid_result, "leyline_instability"),
-            HighBestNeed(magic.magic_highbest_sigmoid_result, "mana_saturation")
+            LowBestNeed(magic.environment_LowBest_sigmoid_result, "leyline_instability"),
+            HighBestNeed(magic.magic_HighBest_sigmoid_result, "mana_saturation")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.environment_lowbest_sigmoid_result, "leyline_instability", -Actions.LeylineStabilizationProject.stabilization_nodes / 20.0)
-        ShiftMetric(magic.magic_highbest_sigmoid_result, "mana_saturation", Actions.LeylineStabilizationProject.mana_saturation_target_change)
+        ShiftMetric(magic.environment_LowBest_sigmoid_result, "leyline_instability", -Actions.LeylineStabilizationProject.stabilization_nodes / 20.0)
+        ShiftMetric(magic.magic_HighBest_sigmoid_result, "mana_saturation", Actions.LeylineStabilizationProject.mana_saturation_target_change)
     end,
 
     After = function(world, country)
@@ -337,22 +337,22 @@ Actions.RoyalWeddingFestival = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating") > 0.0
-            or HighBestNeed(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance") > 0.0
+        return HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating") > 0.0
+            or HighBestNeed(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating"),
-            HighBestNeed(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance")
+            HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating"),
+            HighBestNeed(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", Actions.RoyalWeddingFestival.approval_rating_boost)
-        ShiftMetric(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance", 2.0)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", Actions.RoyalWeddingFestival.approval_rating_boost)
+        ShiftMetric(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance", 2.0)
     end,
 
     After = function(world, country)
@@ -367,17 +367,17 @@ Actions.DiplomaticEnvoyMission = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations") > 0.0
+        return HighBestNeed(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations")
+        return HighBestNeed(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations")
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.diplomacy_highbest_sigmoid_result, "neighboring_realms_relations", Actions.DiplomaticEnvoyMission.relations_target_change)
+        ShiftMetric(magic.diplomacy_HighBest_sigmoid_result, "neighboring_realms_relations", Actions.DiplomaticEnvoyMission.relations_target_change)
     end,
 
     After = function(world, country)
@@ -391,17 +391,17 @@ Actions.TradeDisputeArbitration = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes") > 0.0
+        return LowBestNeed(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes")
+        return LowBestNeed(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes")
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.diplomacy_lowbest_sigmoid_result, "active_trade_disputes", -Actions.TradeDisputeArbitration.disputes_resolved_target)
+        ShiftMetric(magic.diplomacy_LowBest_sigmoid_result, "active_trade_disputes", -Actions.TradeDisputeArbitration.disputes_resolved_target)
     end,
 
     After = function(world, country)
@@ -415,22 +415,22 @@ Actions.NobleTaxReform = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.government_lowbest_sigmoid_result, "tax_burden_index") < 1.0
-            or HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating") > 0.0
+        return LowBestNeed(magic.government_LowBest_sigmoid_result, "tax_burden_index") < 1.0
+            or HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            1.0 - LowBestNeed(magic.government_lowbest_sigmoid_result, "tax_burden_index"),
-            1.0 - HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating")
+            1.0 - LowBestNeed(magic.government_LowBest_sigmoid_result, "tax_burden_index"),
+            1.0 - HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.government_lowbest_sigmoid_result, "tax_burden_index", Actions.NobleTaxReform.tax_rate_change)
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", -1.0)
+        ShiftMetric(magic.government_LowBest_sigmoid_result, "tax_burden_index", Actions.NobleTaxReform.tax_rate_change)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", -1.0)
     end,
 
     After = function(world, country)
@@ -444,22 +444,22 @@ Actions.WardInfrastructureRepair = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return LowBestNeed(magic.infrastructure_lowbest_sigmoid_result, "crumbling_ward_sites") > 0.0
-            or HighBestNeed(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage") > 0.0
+        return LowBestNeed(magic.infrastructure_LowBest_sigmoid_result, "crumbling_ward_sites") > 0.0
+            or HighBestNeed(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            LowBestNeed(magic.infrastructure_lowbest_sigmoid_result, "crumbling_ward_sites"),
-            HighBestNeed(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage")
+            LowBestNeed(magic.infrastructure_LowBest_sigmoid_result, "crumbling_ward_sites"),
+            HighBestNeed(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.infrastructure_lowbest_sigmoid_result, "crumbling_ward_sites", -Actions.WardInfrastructureRepair.sites_repaired_target)
-        ShiftMetric(magic.infrastructure_highbest_sigmoid_result, "teleportation_network_coverage", 2.0)
+        ShiftMetric(magic.infrastructure_LowBest_sigmoid_result, "crumbling_ward_sites", -Actions.WardInfrastructureRepair.sites_repaired_target)
+        ShiftMetric(magic.infrastructure_HighBest_sigmoid_result, "teleportation_network_coverage", 2.0)
     end,
 
     After = function(world, country)
@@ -473,22 +473,22 @@ Actions.GrandTournamentDecree = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance") > 0.0
-            or HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating") > 0.0
+        return HighBestNeed(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance") > 0.0
+            or HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance"),
-            HighBestNeed(magic.government_highbest_sigmoid_result, "approval_rating")
+            HighBestNeed(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance"),
+            HighBestNeed(magic.government_HighBest_sigmoid_result, "approval_rating")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.culture_highbest_sigmoid_result, "festival_of_stars_attendance", 4.0)
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", 1.0)
+        ShiftMetric(magic.culture_HighBest_sigmoid_result, "festival_of_stars_attendance", 4.0)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", 1.0)
     end,
 
     After = function(world, country)
@@ -503,23 +503,23 @@ Actions.EmergencyConscription = {
 
     Condition = function(world, country)
         local magic = GetMagic(world, country)
-        return HighBestNeed(magic.military_highbest_sigmoid_result, "royal_battlemage_corps_strength") > 0.0
-            or LowBestNeed(magic.military_lowbest_sigmoid_result, "border_conflict_frequency") > 0.0
+        return HighBestNeed(magic.military_HighBest_sigmoid_result, "royal_battlemage_corps_strength") > 0.0
+            or LowBestNeed(magic.military_LowBest_sigmoid_result, "border_conflict_frequency") > 0.0
     end,
 
     Utility = function(world, country)
         local magic = GetMagic(world, country)
         return Average(
-            HighBestNeed(magic.military_highbest_sigmoid_result, "royal_battlemage_corps_strength"),
-            LowBestNeed(magic.military_lowbest_sigmoid_result, "border_conflict_frequency")
+            HighBestNeed(magic.military_HighBest_sigmoid_result, "royal_battlemage_corps_strength"),
+            LowBestNeed(magic.military_LowBest_sigmoid_result, "border_conflict_frequency")
         )
     end,
 
     Execute = function(world, country)
         local magic = GetMagic(world, country)
-        ShiftMetric(magic.military_highbest_sigmoid_result, "royal_battlemage_corps_strength", Actions.EmergencyConscription.conscript_target / 2000.0)
-        ShiftMetric(magic.military_lowbest_sigmoid_result, "border_conflict_frequency", -Actions.EmergencyConscription.border_conflict_reduction_target)
-        ShiftMetric(magic.government_highbest_sigmoid_result, "approval_rating", -2.0)
+        ShiftMetric(magic.military_HighBest_sigmoid_result, "royal_battlemage_corps_strength", Actions.EmergencyConscription.conscript_target / 2000.0)
+        ShiftMetric(magic.military_LowBest_sigmoid_result, "border_conflict_frequency", -Actions.EmergencyConscription.border_conflict_reduction_target)
+        ShiftMetric(magic.government_HighBest_sigmoid_result, "approval_rating", -2.0)
     end,
 
     After = function(world, country)

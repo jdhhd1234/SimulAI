@@ -23,7 +23,8 @@ struct countryUSA {
     float time_zones_norm = 0.2174f;
     float time_zones_sigmoid = 0.5541f;
 };
- //structName government_sigmoid_resultUSA
+
+//structName government_sigmoid_resultUSA
 struct government_sigmoid_resultUSA {
     std::string president = "DonaldTrump";
     std::string vice_president = "JDVance";

@@ -71,11 +71,11 @@ def RunParserJob(job: datacls.ParserJob):
     #===================
     cppGen.ActionAutoLua(
         action_ini=Path("src/ini_fld/DebugTestINI/action.ini"),
-        output=Path("src/autoconfig/ActionUSA.lua")
+        output=Path("src/ini_fld/DebugTestINI/Lua/AutoGen/ActionUSA.lua")
     )
     cppGen.ActionAutoLua(
         action_ini=Path("src/ini_fld/DebugTestINI/magic/magicAct.ini"),
-        output=Path("src/autoconfig/ActionMagic.lua")
+        output=Path("src/ini_fld/DebugTestINI/Lua/AutoGen/ActionMagic.lua")
     )
     print("LuaAuto Generate!")
 
@@ -109,7 +109,7 @@ cppGenUtily.MakeRootImGuiAuto(
 
 print("MakeRootImGuiAuto Complete")
 
-cppGenred.UtilityAIReadHpp(
+'''cppGenred.UtilityAIReadHpp(
     sources=root_piece,
     output=Path("src/autoconfig/TestUtil.hpp")
 )
@@ -119,7 +119,7 @@ cppGenred.UtilityAIReadCpp(
     output=Path("src/autoconfig/TestUtil.cpp")
 )
 
-print("UtilityAIRead Complete")
+print("UtilityAIRead Complete")'''
 
 cppGenred.MakeLuaAliasAuto(
     sources=root_piece,

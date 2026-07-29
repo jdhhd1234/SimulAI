@@ -40,8 +40,8 @@ add_executable(${PROJECT_NAME} ${AUTOCONFIG_SOURCE}
     "src/main/State/state.hpp"
     "src/main/State/state.cpp"
     src/main/vector/vector_init.hpp
-    src/main/LuaBind/AI/utilityai.cpp
-    src/main/LuaBind/AI/utilityai.hpp
+    src/main/UtilityAI/Core/utilityCore.cpp
+    src/main/UtilityAI/Core/utilityCore.hpp
 )
 
 file(GLOB ROOT_LUA_SOURCES
