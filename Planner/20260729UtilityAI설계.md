@@ -80,3 +80,33 @@ public:
 	- minmax하고 sigmoid하면 sigmoid가 감염됨 극단값에
 - 해결법
 	- Robust Scaler + Sigmoid를 사용
+
+
+##### 갑자기 아이디어
+
+Lua에서 코드를 
+
+``` Lua
+local demography_HighBest = {
+	Normalize = RobustCpp(),
+	Formula = LogCpp(),
+	population = 341784857,
+	population_min = 0,
+	population_max = 1000000000,
+	population_growth_rate = 0.58,
+	population_growth_rate_min = -5.00,
+	population_growth_rate_max = 10.00,
+	population_density = 37.37,
+	population_density_min = 0.00,
+	population_density_max = 500.00
+}
+```
+
+이렇게 작성하면(이 값은 초기 설정값) 파이썬 IR이 읽어서 hpp코드로 생성 그리고 C++은 데이터를 Lua로 부터 직할로 받아오는게 아니라 hpp바탕으로 읽음
+
+hpp/cpp설계
+- hpp에서는
+	- enum class
+	- inline constexpr
+	- struct
+- cpp는 절떄 안만듬

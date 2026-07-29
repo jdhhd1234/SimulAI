@@ -15,8 +15,6 @@
 #include "src/main/vector/vector_init.hpp"
 #include "src/main/LuaBind/LuaBind.hpp"
 
-#include "src/main/UtilityAI/Core/aicore.hpp"
-
 void InitConsole()
 {
 #ifdef _WIN32
@@ -41,16 +39,7 @@ int main()
 
     VC.VectorInit(WS); //Vector Init Function
     std::cout << "[Log] Vector Init Success!" << std::endl;
-    
-    /*
-    Military.Update(
-        WS.Countries[1].Root[0].uSA.economy_lowbest.budget_balance, 
-        WS.Countries[1].Root[0].uSA.economy_lowbest.budget_balance_min,
-        WS.Countries[1].Root[0].uSA.economy_lowbest.budget_balance_max, 
-        WS.Countries[1].Root[0].uSA.economy_lowbest.budget_balance_norm, 
-        WS.Countries[1].Root[0].uSA.economy_lowbest.budget_balance_sigmoid
-    );
-    */
+
     //std::cout << "[Start] Hello Engine!" << std::endl;
     //MIG.GUIMain(WS);
     //std::cout << "[DEBUG] GUI Main Success!" << std::endl;
