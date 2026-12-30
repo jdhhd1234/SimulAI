@@ -5,15 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Python COMPONENTS Interpreter Development REQUIRED)
-
 file(GLOB LUA_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/external/Lua/*.c
-)
-
-file(GLOB AUTOCONFIG_SOURCE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/autoconfig/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/autoconfig/*.hpp"
 )
 
 list(REMOVE_ITEM LUA_SRC
@@ -27,46 +20,62 @@ target_include_directories(lua_lib PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/external/Lua"
 )
 
-add_executable(${PROJECT_NAME} ${AUTOCONFIG_SOURCE}
-    "src/main/SimulAI.cpp"
-    "src/main/SimulAI.hpp"
-    "src/main/cppGUI/gui_main.cpp"
-    "src/main/cppGUI/gui_main.hpp"
-    "src/opengl_setting/glad/src/glad.c"
-    "src/main/cppGUI/WorldStateLoader.cpp"
-    "src/main/vector/vector_init.cpp"
-    "src/main/LuaBind/LuaBind.hpp"
-    "src/main/LuaBind/LuaBind.cpp"
-    "src/main/State/state.hpp"
-    "src/main/State/state.cpp"
-    src/main/vector/vector_init.hpp
-    src/main/UtilityAI/Core/utilityCore.cpp
-    src/main/UtilityAI/Core/utilityCore.hpp
+include(FetchContent)
+if (POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+FetchContent_Declare(
+    sqlite3
+    URL https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip
+    URL_HASH SHA256=1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032
 )
+FetchContent_MakeAvailable(sqlite3)
 
-file(GLOB ROOT_LUA_SOURCES
-    "${CMAKE_SOURCE_DIR}/src/autoconfig/RootLua*.cpp"
+add_library(sqlite3_lib STATIC ${sqlite3_SOURCE_DIR}/sqlite3.c)
+target_include_directories(sqlite3_lib PUBLIC ${sqlite3_SOURCE_DIR})
+target_compile_definitions(sqlite3_lib PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_THREADSAFE=0)
+
+# GUI가 필요 없는 엔진 부분. 실행 파일과 테스트가 함께 쓴다
+add_library(simulai_core STATIC
+    src/main/Core/engine.cpp
+    src/main/Core/expression.cpp
+    src/main/Database/database.cpp
+    src/main/LuaBind/LuaBind.cpp
 )
-
-target_sources(${PROJECT_NAME} PRIVATE
-    ${ROOT_LUA_SOURCES}
+target_include_directories(simulai_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/external
 )
-
+target_link_libraries(simulai_core PUBLIC lua_lib sqlite3_lib)
+target_compile_definitions(simulai_core PUBLIC
+    SOL_ALL_SAFETIES_ON=1
+    SOL_PRINT_ERRORS=0 # 오류는 main이 한 번만 출력한다
+    SIMULAI_BASE_MOD="${CMAKE_CURRENT_SOURCE_DIR}/mods/base"
+)
 if (MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE
+    target_compile_options(simulai_core PUBLIC
         /utf-8
         /bigobj
         /Zc:char8_t-
     )
 endif()
 
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/external
-    ${CMAKE_SOURCE_DIR}/src/external/lua
+enable_testing()
+add_executable(core_test tests/core_test.cpp)
+target_link_libraries(core_test PRIVATE simulai_core)
+add_test(NAME core_test COMMAND core_test)
+
+add_executable(${PROJECT_NAME}
+    "src/main/SimulAI.cpp"
+    "src/main/SimulAI.hpp"
+    "src/main/cppGUI/gui_main.cpp"
+    "src/main/cppGUI/gui_main.hpp"
+    "src/main/cppGUI/WorldStateLoader.cpp"
+    "src/opengl_setting/glad/src/glad.c"
+    src/main/UtilityAI/Core/utilityCore.cpp
+    src/main/UtilityAI/Core/utilityCore.hpp
 )
 
-include(FetchContent)
 FetchContent_Declare(
     glfw
     GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -84,15 +93,6 @@ FetchContent_Declare(
     GIT_TAG        docking # 가로/세로 도킹 윈도우 기능을 위해 docking 브랜치 추천
 )
 FetchContent_MakeAvailable(imgui)
-
-FetchContent_Declare(
-    pybind11
-    GIT_REPOSITORY https://github.com/pybind/pybind11.git
-    GIT_TAG        v2.13.6 # 최신 안정 버전 혹은 원하는 태그 지정
-)
-
-# 3. pybind11를 프로젝트에 가용하도록 채우기 (Populate)
-FetchContent_MakeAvailable(pybind11)
 
 target_sources(${PROJECT_NAME} PRIVATE
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -117,12 +117,7 @@ else()
     set(OPENGL_LIBRARY GL)
 endif()
 
-# 💡 이 부분을 추가해서 OpenSSL 매크로가 켜지는 것을 방지합니다.
-set(HTTPLIB_REQUIRE_OPENSSL OFF CACHE INTERNAL "Disable OpenSSL")
-set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF CACHE INTERNAL "Disable OpenSSL")
-
-target_link_libraries(${PROJECT_NAME} PRIVATE lua_lib)
-target_link_libraries(${PROJECT_NAME} PRIVATE pybind11::embed)
+target_link_libraries(${PROJECT_NAME} PRIVATE simulai_core)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
@@ -136,7 +131,3 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/src"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 )
-
-if (TARGET nlohmann_json)
-    target_compile_definitions(nlohmann_json INTERFACE JSON_HAS_CPP_20=0)
-endif()

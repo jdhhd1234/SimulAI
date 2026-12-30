@@ -7,11 +7,12 @@
 #include "backends/imgui_impl_opengl3.h"
 
 struct WorldState;
+class Engine;
 
 class MainImGUI
 {
 public:
-    int GUIMain(const WorldState &WS);
+    int GUIMain(const WorldState &WS, Engine &engine);
 
     void GUIWorldStateTree(const WorldState& WS);
 }; 

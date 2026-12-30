@@ -1,4 +1,4 @@
 #pragma once
 
-//Event Logic is Not C++ It is at Lua Script
-//C++ is manage WorldState + Memory + GUI
+//Lua only defines the model (mods/). It does not run during the simulation
+//C++ is manage WorldState + Memory + GUI + all calculation

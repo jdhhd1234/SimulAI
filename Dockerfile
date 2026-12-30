@@ -5,8 +5,6 @@ RUN apt update && apt install -y \
     cmake \
     ninja-build \
     git \
-    python3 \
-    python3-dev \
     wayland-protocols \
     libwayland-dev \
     libxkbcommon-dev \

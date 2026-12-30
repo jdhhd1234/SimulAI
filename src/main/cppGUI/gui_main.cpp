@@ -1,10 +1,18 @@
 #include "gui_main.hpp"
-#include "./src/main/State/state.hpp"
+#include <stdexcept>
+#include "src/main/Core/engine.hpp"
+#include "src/main/State/state.hpp"
 
-int MainImGUI::GUIMain(const WorldState &WS)
+int MainImGUI::GUIMain(const WorldState &WS, Engine &engine)
 {
-    glfwInit();
+    if (!glfwInit())
+        throw std::runtime_error("GLFW init failed");
     GLFWwindow *window = glfwCreateWindow(1280, 720, "ImGui Simulation Control", NULL, NULL);
+    if (!window)
+    {
+        glfwTerminate();
+        throw std::runtime_error("cannot open a window");
+    }
     glfwMakeContextCurrent(window);
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
 
@@ -16,6 +24,8 @@ int MainImGUI::GUIMain(const WorldState &WS)
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
+
+    std::string error;
 
     // 4. 메인 엔진 루프
     while (!glfwWindowShouldClose(window))
@@ -30,6 +40,20 @@ int MainImGUI::GUIMain(const WorldState &WS)
         {
             // Create a window called "Tactical Control Panel" and append into it.
             ImGui::Begin("SimulAI Panel");
+
+            ImGui::Text("Turn %d (%s)", WS.turn, WS.time_unit.c_str());
+            if (error.empty())
+            {
+                if (ImGui::Button("Next Turn"))
+                {
+                    try { engine.RunTurn(); }
+                    catch (const std::exception &e) { error = e.what(); }
+                }
+            }
+            else
+            {
+                ImGui::TextWrapped("%s", error.c_str());
+            }
 
             GUIWorldStateTree(WS);
 
